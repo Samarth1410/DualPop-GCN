@@ -1,0 +1,18 @@
+
+====================================================================
+v5 ABLATION SUMMARY — 158-dim No-Variance Base (CC200)
+====================================================================
+Configuration                                    ACC%    AUC%    ΔACC
+--------------------------------------------------------------------
+Full DualPop-GCN (no variance, 158 dims)       74.91%  77.28%       —
+w/ temporal variance (190 dims)                73.32%  76.60%   -1.59
+w/o contrastive loss                           74.57%  77.13%   -0.34
+w/o edge-type bias bk (std. GAT)               73.32%  77.05%   -1.59
+w/o ComBat harmonisation                       74.12%  77.07%   -0.79
+w/o mean FC (30 dims only)                     68.11%  68.13%   -6.80
+w/o multi-type edges (3 types)                 74.68%  77.16%   -0.23
+w/o site edges (2 types)                       73.21%  76.60%   -1.70
+Homogeneous graph (demo only)                  73.10%  76.17%   -1.81
+====================================================================
+Key: positive ΔACC = removing that component helped
+     negative ΔACC = removing that component hurt

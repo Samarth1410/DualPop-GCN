@@ -1,0 +1,10 @@
+configuration,accuracy_pct,auc_pct,delta_accuracy_pp
+Reference,74.91,77.28,0
+With temporal variance,73.32,76.60,-1.59
+No contrastive loss,74.57,77.13,-0.34
+No edge type bias,73.32,77.05,-1.59
+ComBat variant,74.12,77.07,-0.79
+No mean FC,68.11,68.13,-6.80
+Multi-type variant,74.68,77.16,-0.23
+Site-edge variant,73.21,76.60,-1.70
+Homogeneous graph,73.10,76.17,-1.81

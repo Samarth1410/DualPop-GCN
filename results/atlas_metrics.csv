@@ -1,0 +1,5 @@
+atlas,n,rois,accuracy_pct,accuracy_sd_pct,auc_pct
+CC200,881,200,74.80,3.87,77.28
+AAL-116,881,116,73.33,2.62,76.10
+Schaefer-200,881,200,72.99,4.05,76.17
+Dosenbach-160,880,160,72.16,2.50,74.80

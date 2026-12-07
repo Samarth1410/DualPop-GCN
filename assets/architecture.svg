@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Pipeline architecture">
+<rect width="800" height="240" rx="12" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#172554">
+<text x="400" y="27" font-size="17" font-weight="bold">DualPop-GCN · Population graph learning</text>
+<g stroke="#64748b" stroke-width="2" fill="none"><path d="M143 85H170M143 150H170M295 117H320M465 117H490M635 117H660"/><path d="M164 80l6 5-6 5M164 145l6 5-6 5M314 112l6 5-6 5M484 112l6 5-6 5M654 112l6 5-6 5"/></g>
+<g stroke="#93c5fd" fill="#e0f2fe"><rect x="12" y="59" width="131" height="52" rx="8"/><rect x="12" y="124" width="131" height="52" rx="8"/><rect x="170" y="82" width="125" height="70" rx="8"/><rect x="320" y="82" width="145" height="70" rx="8"/><rect x="490" y="82" width="145" height="70" rx="8"/><rect x="660" y="82" width="128" height="70" rx="8"/></g>
+<g font-size="13"><text x="77" y="80">Mean FC</text><text x="77" y="96">128 features</text><text x="77" y="145">Tabular</text><text x="77" y="161">30 features</text><text x="232" y="109">Node features</text><text x="232" y="128">158 dimensions</text><text x="392" y="109">Population graph</text><text x="392" y="128">Four edge types</text><text x="562" y="109">3 residual GATs</text><text x="562" y="128">64-d embeddings</text><text x="724" y="109">GNN + Ridge</text><text x="724" y="128">Ensemble</text></g>
+<text x="400" y="204" font-size="13" fill="#475569">Research architecture schematic · not a clinical diagnostic system</text>
+</g></svg>
