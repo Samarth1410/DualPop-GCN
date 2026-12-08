@@ -16,6 +16,21 @@ DualPop-GCN combines four types of inter-subject relationships with learnable ed
 
 *Archived CC200 results: 10-fold CV, 10-seed ensemble; exploratory evaluation with held-out fold tuning, not independent test performance.*
 
+### How does DualPop-GCN compare with prior work?
+
+| Selected ABIDE study | Reported accuracy | DualPop-GCN difference |
+|---|---:|---:|
+| [Abraham et al. (2017)](https://pubmed.ncbi.nlm.nih.gov/27865923/) | 67.00% | +7.80 pp |
+| [Population GCN (2018)](https://doi.org/10.1016/j.media.2018.06.001) | 70.40% | +4.40 pp |
+| [ASD-DiagNet (2019)](https://doi.org/10.3389/fninf.2019.00070) | 70.30% | +4.50 pp |
+| [Ensemble classifier comparison (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11912182/) | 72.20% | +2.60 pp |
+| [CC200 fMRI study (2024)](https://doi.org/10.1145/3704323.3704356) | 75.51% | −0.71 pp |
+| **DualPop-GCN (this work)** | **74.80%** | — |
+
+**Why investigate this approach?** Relative to the foundational population GCN, the archived result is numerically 4.40 percentage points higher, while the architecture explicitly models four semantic relationships. Within our own exploratory ablations, the typed graph and learned edge-type bias were associated with higher accuracy than their respective comparison configurations. The combination of competitive reported results, relation-aware message passing and feature analysis motivates further controlled evaluation.
+
+*Cross-study differences are descriptive only: datasets, splits, preprocessing and model selection differ. Our held-out fold tuning makes the reported score optimistic; these numbers do not establish superiority. See the [full literature comparison](#comparison-with-published-literature) and [evaluation audit](docs/evaluation.md).*
+
 ### What distinguishes DualPop-GCN?
 
 - **Four-type population graph:** represents demographic, neural connectivity, acquisition-site and multi-criterion relationships explicitly.
