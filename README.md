@@ -4,13 +4,41 @@
 
 Research project · Samarth Agrawal · IIT Delhi
 
-DualPop-GCN explores a central question in computational neuroimaging: can a population graph distinguish *why* subjects are connected, rather than treating every inter-subject relationship identically?
+**What if a population graph could learn not only which subjects are connected, but why they are connected?**
 
-The framework integrates functional connectivity and phenotypic features, builds four kinds of subject relationships, learns relation-conditioned graph attention, and combines neural and linear classifiers through multi-seed ensembling.
+DualPop-GCN combines four types of inter-subject relationships with learnable edge-type biases, enabling graph attention to distinguish demographic, neural, acquisition-site and multi-criterion connections.
+
+## Research highlights
+
+| **74.80%** | **77.28%** | **881** | **4** | **39,142** |
+| :---: | :---: | :---: | :---: | :---: |
+| Accuracy | ROC-AUC | CC200 subjects | Brain atlases | Parameters per model |
+
+*Archived CC200 results: 10-fold CV, 10-seed ensemble; exploratory evaluation with held-out fold tuning, not independent test performance.*
+
+### What distinguishes DualPop-GCN?
+
+- **Four-type population graph:** represents demographic, neural connectivity, acquisition-site and multi-criterion relationships explicitly.
+- **Edge-Type Aware Graph Attention (ETA-GAT):** combines continuous similarity weights with four learnable relation-type biases in a shared graph-attention network.
+- **Dual-stream representation:** integrates 128 functional-connectivity components and 30 harmonised phenotypic features.
+- **Contrastive learning and hybrid inference:** learns class-aware embeddings and combines GNN and Ridge predictions across ten seeds.
+
+### What did the experiments reveal?
+
+| Architectural investigation | Archived observation |
+|---|---:|
+| Removing mean functional connectivity | −6.80 percentage points |
+| Replacing typed graph with homogeneous demographic graph | −1.81 pp |
+| Removing learned edge-type bias | −1.59 pp |
+| Adding temporal variance features | −1.59 pp |
+
+*Changes relative to the separate 74.91% ablation reference. These are exploratory configuration comparisons; see the [evaluation audit](docs/evaluation.md).*
+
+The central research finding is that **feature representation and graph semantics both matter**: the archived experiments suggest that mean functional connectivity and typed interactions are useful components, while adding temporal variance did not improve this configuration.
 
 ![End-to-end architecture](assets/architecture.svg)
 
-**Research at a glance:** 881 subjects (CC200) · 158-dimensional features · 4 edge types · 3 residual GAT layers · 39,142 trainable parameters per model · 4 brain atlases.
+**Explore:** [Research contributions](#research-motivation-and-contributions) · [Architecture](#architecture) · [Results](#archived-results) · [Literature comparison](#comparison-with-published-literature) · [Reproducibility](#getting-started)
 
 ## Research motivation and contributions
 
