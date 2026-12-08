@@ -1,22 +1,112 @@
 # DualPop-GCN
 
-**Heterogeneous population graph learning with edge-type aware attention for ASD classification from resting-state fMRI**
+**Edge-Type Aware Heterogeneous Population Graph Learning for ASD Classification from Resting-State fMRI**
 
-Research prototype | Samarth Agrawal | IIT Delhi
+Research project · Samarth Agrawal · IIT Delhi
 
-DualPop-GCN investigates how different inter-subject relationships and functional connectivity features affect graph-based classification on the ABIDE I cohort. It combines a typed population graph, edge-conditioned graph attention, supervised contrastive learning, and multi-seed prediction ensembling.
+DualPop-GCN explores a central question in computational neuroimaging: can a population graph distinguish *why* subjects are connected, rather than treating every inter-subject relationship identically?
 
-![Architecture overview](assets/architecture.svg)
+The framework integrates functional connectivity and phenotypic features, builds four kinds of subject relationships, learns relation-conditioned graph attention, and combines neural and linear classifiers through multi-seed ensembling.
 
-## Research questions
+![End-to-end architecture](assets/architecture.svg)
 
-- Can typed relationships improve over a demographic-only population graph?
-- How does temporal connectivity variance interact with graph message passing?
-- How sensitive are results to the brain parcellation?
+**Research at a glance:** 881 subjects (CC200) · 158-dimensional features · 4 edge types · 3 residual GAT layers · 39,142 trainable parameters per model · 4 brain atlases.
+
+## Research motivation and contributions
+
+Conventional connectivity classifiers process subjects as independent feature vectors. Population GCNs, such as [Parisot et al.](https://doi.org/10.1016/j.media.2018.06.001), instead incorporate relationships between subjects. DualPop-GCN investigates an explicit semantic extension of this paradigm.
+
+| Research contribution | Design choice | Motivation |
+|---|---|---|
+| Heterogeneous population graph | Four relation types | Distinguish demographic, neural, site and multi-criterion evidence |
+| Edge-type aware attention (ETA-GAT) | Learned scalar type bias plus continuous similarity | Allow message passing to respond to both edge strength and relationship category |
+| Dual-stream feature representation | Mean FC PCA and harmonised tabular features | Combine neural and phenotypic information |
+| Supervised contrastive objective | Classification plus embedding-level loss | Encourage class-aware representations among training nodes |
+| Ensemble inference | GNN and Ridge predictions across ten initialisations | Explore robustness to model initialisation |
+| Feature and topology analysis | Component ablations and four atlas representations | Investigate the role of temporal variance and graph heterogeneity |
+
+These are the methodological contributions of this implementation, not claims of priority over all prior research.
 
 ## Architecture
 
-Each subject is represented by 128 mean functional-connectivity PCA features and 30 tabular features. Four edge categories represent demographic, neural similarity, acquisition-site and multi-criterion relationships. The implementation projects 158 inputs to 64 hidden dimensions, uses three residual PyG GATConv layers with scalar edge attributes, and trains with cross-entropy plus supervised contrastive loss on training nodes. A Ridge classifier on learned embeddings provides an additional prediction stream.
+### 1. Subject-level feature extraction
+
+![Feature extraction pipeline from the project presentation](assets/feature-extraction.jpg)
+
+*Slide 14 of the research presentation: intended CC200 feature extraction pipeline. The illustrated time series and connectivity matrices are schematic; the original raw feature-generation implementation is not included in the repository.*
+
+For CC200, the intended preprocessing uses 200 ROI BOLD time series, overlapping windows of 50 TRs with stride 10, and window-wise Pearson functional-connectivity matrices. The mean matrix is vectorised using its upper triangle (19,900 values), standardised and compressed to 128 PCA components. Thirty harmonised tabular features are concatenated to form one 158-dimensional feature vector per subject.
+
+### 2. Heterogeneous population graph
+
+Each node is a **subject**, not a brain region. The archived CC200 graph contains 881 nodes and 376,986 directed edges.
+
+| Type | Relationship | Intended rule |
+|---|---|---|
+| 0 | Demographic | Same sex, age difference under five years |
+| 1 | Neural similarity | Connectivity similarity above the 80th percentile |
+| 2 | Acquisition site | Same imaging site |
+| 3 | Multi-criterion | At least two relationship criteria satisfied |
+
+The graph is supplied as precomputed edge indices and relation IDs. This release does not contain the original graph-construction pipeline.
+
+### 3. Edge-type aware graph attention
+
+For an edge from subject i to subject j of type k, the implementation computes a scalar edge attribute:
+
+```text
+s_ij = max(cosine(x_i, x_j), 0)
+e_ij = c_k * s_ij + b_k
+
+c_0 = 1.0   c_1 = 1.1   c_2 = 1.0   c_3 = 1.2
+b_k = trainable scalar embedding of edge type k
+```
+
+The edge attribute is passed to PyTorch Geometric's GATConv (edge_dim=1), where it participates in the attention calculation. Unlike a separate relation-specific convolution, this design shares message-passing parameters and uses four learned type embeddings.
+
+```mermaid
+flowchart TD
+    A["Subject features · N × 158"] --> B["Linear projection · N × 64"]
+    B --> C["ETA-GAT layer 1"]
+    G["Typed edges + cosine weights + learned biases"] --> C
+    C --> D["ETA-GAT layer 2"]
+    G --> D
+    D --> E["ETA-GAT layer 3"]
+    G --> E
+    E --> H["Subject embeddings · N × 64"]
+    H --> I["MLP classifier · 64 → 32 → 2"]
+    H --> J["Ridge classifier"]
+    I --> K["10-seed prediction blending"]
+    J --> K
+```
+
+All three GAT layers use two attention heads, residual connections, layer normalisation and GELU. Training uses dropout 0.5 and DropEdge 0.15.
+
+### 4. Learning objective and prediction
+
+```text
+L = L_cross_entropy + 0.15 * L_supervised_contrastive
+temperature = 0.5
+```
+
+The contrastive term uses training-node labels to encourage same-class embeddings to be close. The MLP classifier predicts two classes, while Ridge provides a complementary prediction stream on the learned embeddings. The historical experiment averages predictions over ten seeds and tunes the blend and classification threshold on held-out folds (see evaluation limitations below).
+
+## Key architectural observations
+
+The archived ablation study explored how input representation and graph configuration influence performance.
+
+| Configuration | Change in accuracy (percentage points) |
+|---|---:|
+| Without mean FC | −6.80 |
+| Homogeneous demographic graph | −1.81 |
+| Site-edge variant | −1.70 |
+| Without edge-type bias | −1.59 |
+| Adding temporal variance | −1.59 |
+| ComBat variant | −0.79 |
+| Without contrastive loss | −0.34 |
+| Multi-type edge variant | −0.23 |
+
+Relative to the separate 74.91% ablation reference. These are exploratory configuration comparisons, not isolated causal estimates. The ComBat variant also changes tabular features, and edge-removal configurations can remap relations. See [evaluation audit](docs/evaluation.md) and [ablation results](results/ablation_metrics.csv).
 
 ## Archived results
 
